@@ -8,7 +8,8 @@ def profile(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     for c in columns:
         s = df[c]
         row = {"column": c, "nulls": int(s.isna().sum()), "unique": int(s.nunique())}
-        if s.dtype == "object":
+        # pandas 3 stores text as the "str" dtype, pandas 2 as "object".
+        if s.dtype == "object" or pd.api.types.is_string_dtype(s):
             text = s.dropna().astype(str)
             row["spare_spaces"] = int((text != text.str.strip()).sum())
         else:
